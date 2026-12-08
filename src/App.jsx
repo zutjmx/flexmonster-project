@@ -2,13 +2,62 @@ import { useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
+
+import FlexmonsterReact from "react-flexmonster";
+import "flexmonster/flexmonster.css";
+
 import './App.css'
 
 function App() {
   const [count, setCount] = useState(0)
 
+  const pivotRef = useRef(null);
+  const chartRef = useRef(null);
+
+  const [selectedYear, setSelectedYear] = useState(2015);
+
+
+  const report = {
+        dataSource: {
+            type: "csv",
+            filename: "/data/cwurData.csv",
+            mapping: {
+                world_rank: { type: "number", caption: "World Rank" },
+                institution: { type: "string" },
+                country: { type: "string" },
+                score: { type: "number", caption: "Score" },
+                year: { type: "number", caption: "Year" },
+            },
+        },
+        slice: {
+            rows: [{ uniqueName: "institution" }],
+            columns: [{ uniqueName: "[Measures]" }],
+            measures: [
+                { uniqueName: "world_rank", aggregation: "min" },
+                {
+                    uniqueName: "year",
+                    aggregation: "none",
+                    filter: { members: [`year.[${selectedYear}]`] },
+                },
+            ],
+            flatOrder: ["institution", "world_rank"],
+        },
+        options: {
+            grid: { type: "flat", showGrandTotals: "off" },
+        },
+}
+
   return (
     <>
+      <FlexmonsterReact
+          ref={pivotRef}
+          toolbar={true}
+          report={report}
+          width="100%"
+          height="100%"
+          //reportcomplete={createChart}
+      />
+      
       <section id="center">
         <div className="hero">
           <img src={heroImg} className="base" width="170" height="179" alt="" />
